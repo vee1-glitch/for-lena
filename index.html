@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>For you ♥</title>
+<meta name="claude:search" content="A romantic animated page: a peony-rose grows from thousands of tiny sentences that say I love you, first in English, German and Hindi, then dozens of other languages. Dark stage, glowing pink and green text, drag to orbit, replay button. It ends with a short Christmas message in German.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#050205;overflow:hidden}
+canvas{display:block;touch-action:none}
+#cap{position:fixed;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom,0px));text-align:center;font:600 28px "Cormorant Garamond",Georgia,serif;color:#ffd6e5;text-shadow:0 0 18px #ff4d94;transition:opacity .4s;pointer-events:none;padding:0 16px}
+#cap small{display:block;font:11px/2.2 ui-monospace,Menlo,monospace;letter-spacing:.35em;color:#ff7fb0;text-transform:uppercase}
+#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ff9cc2;font:13px ui-monospace,Menlo,monospace;letter-spacing:.3em;transition:opacity 1s}
+#cap.fin{font-size:25px;line-height:1.4}#cap.fin b{display:block;font-size:34px;font-weight:600;margin-bottom:6px}#cap.fin i{display:block;margin-top:10px;font-size:20px;color:#ff9cc2}
+#rp{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;background:none;border:1px solid #ff7fb055;color:#ff9cc2;border-radius:20px;padding:6px 12px;font:12px ui-monospace,monospace;opacity:0;transition:opacity 1s}
+</style></head>
+<body>
+<div id="ld">GROWING…</div><div id="cap"></div><button id="rp">↻ replay</button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const RAW=`English|I Love You
+German|Ich liebe dich
+Hindi|मैं तुमसे प्यार करता हूँ
+French|Je t’aime
+Spanish|Te amo
+Portuguese|Eu te amo
+Italian|Ti amo
+Japanese|愛してる
+Korean|사랑해
+Chinese|我爱你
+Arabic|أحبك
+Russian|Я тебя люблю
+Turkish|Seni seviyorum
+Thai|ฉันรักคุณ
+Greek|Σ’ αγαπώ
+Dutch|Ik hou van jou
+Indonesian|Aku cinta kamu
+Bengali|আমি তোমাকে ভালোবাসি
+Marathi|मी तुझ्यावर प्रेम करतो
+Nepali|म तिमीलाई माया गर्छु
+Tamil|நான் உன்னை காதலிக்கிறேன்
+Telugu|నేను నిన్ను ప్రేమిస్తున్నాను
+Gujarati|હું તને પ્રેમ કરું છું
+Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ
+Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു
+Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
+Odia|ମୁଁ ତୁମକୁ ଭଲ ପାଏ
+Hebrew|אני אוהב אותך
+Sinhala|මම ඔයාට ආදරෙයි
+Khmer|ខ្ញុំស្រលាញ់អ្នក
+Armenian|Ես քեզ սիրում եմ
+Georgian|მიყვარხარ
+Amharic|እወድሃለሁ
+Ukrainian|Я тебе кохаю
+Vietnamese|Anh yêu em
+Filipino|Mahal kita
+Malay|Saya cintakan awak
+Swahili|Nakupenda
+Zulu|Ngiyakuthanda
+Polish|Kocham cię
+Czech|Miluji tě
+Hungarian|Szeretlek
+Romanian|Te iubesc
+Swedish|Jag älskar dig
+Norwegian|Jeg elsker deg
+Danish|Jeg elsker dig
+Finnish|Minä rakastan sinua
+Icelandic|Ég elska þig
+Irish|Tá grá agam duit
+Welsh|Rwy’n dy garu di
+Catalan|T’estimo
+Hawaiian|Aloha au iā ʻoe
+Maori|Kei te aroha au ki a koe
+Esperanto|Mi amas vin
+Sanskrit|अहं त्वयि स्निह्यामि
+Afrikaans|Ek het jou lief
+Albanian|Të dua
+Basque|Maite zaitut
+Bulgarian|Обичам те
+Croatian|Volim te
+Serbian|Волим те
+Slovak|Ľúbim ťa
+Slovenian|Ljubim te
+Estonian|Ma armastan sind
+Latvian|Es tevi mīlu
+Lithuanian|Aš tave myliu
+Galician|Quérote
+Maltese|Inħobbok
+Yoruba|Mo nifẹ rẹ
+Hausa|Ina son ka
+Somali|Waan ku jeclahay
+Javanese|Aku tresna marang kowe
+Haitian Creole|Mwen renmen ou
+Quechua|Munakuyki
+Lao|ຂ້ອຍຮັກເຈົ້າ
+Burmese|ချစ်တယ်`;
+const L=RAW.split('\n').map(s=>{const i=s.indexOf('|');return{lang:s.slice(0,i),text:s.slice(i+1)}});
+const FAM=['Noto Serif Devanagari','Noto Serif Bengali','Noto Serif Tamil','Noto Serif Telugu','Noto Serif Gujarati','Noto Serif Kannada','Noto Serif Malayalam','Noto Serif Gurmukhi','Noto Sans Oriya','Noto Serif Sinhala','Noto Serif Khmer','Noto Serif Thai','Noto Serif Lao','Noto Serif Myanmar','Noto Serif Armenian','Noto Serif Georgian','Noto Serif Hebrew','Noto Naskh Arabic','Noto Sans Ethiopic','Noto Serif'];
+const STACK='"Cormorant Garamond",'+FAM.map(f=>'"'+f+'"').join(',')+',"Nirmala UI","Yu Gothic","Malgun Gothic","Microsoft YaHei",serif';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const links=['Cormorant+Garamond:wght@600',...FAM.map(f=>f.replace(/ /g,'+'))].map(f=>new Promise(res=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f+'&display=swap';l.onload=l.onerror=()=>res();document.head.appendChild(l)}));
+
+const {Vector3:V3,MathUtils:MU}=THREE,DEG=Math.PI/180,clamp=MU.clamp,sm=(x,a,b)=>MU.smoothstep(x,a,b),V=(x=0,y=0,z=0)=>new V3(x,y,z);
+let seed=11;const rnd=()=>{seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const small=Math.min(innerWidth,innerHeight)<700,SP=.068/Math.sqrt(small?.6:1);
+
+function buildAtlas(){
+ const c=document.createElement('canvas'),x=c.getContext('2d'),W=2048,CELL=96,PAD=10,FP=60;
+ const ent=L.map(p=>{x.font=`600 ${FP}px ${STACK}`;const m=x.measureText(p.text),ink=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,s=Math.min(1,(CELL-2*PAD)/Math.max(ink,1));
+  return{...p,s,l:m.actualBoundingBoxLeft*s,asc:m.actualBoundingBoxAscent*s,dsc:m.actualBoundingBoxDescent*s,w:Math.ceil((m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*s)+PAD*2}});
+ let px=0,py=0;for(const e of ent){if(px+e.w>W){px=0;py+=CELL}e.x=px;e.y=py;px+=e.w}
+ const H=MU.ceilPowerOfTwo(py+CELL);c.width=W;c.height=H;x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='left';
+ for(const e of ent){x.font=`600 ${FP*e.s}px ${STACK}`;x.fillText(e.text,e.x+PAD+e.l,e.y+CELL/2+(e.asc-e.dsc)/2);
+  e.aspect=e.w/CELL;e.uv=[e.x/W,1-(e.y+CELL)/H,(e.x+e.w)/W,1-e.y/H]}
+ const tex=new THREE.CanvasTexture(c);tex.anisotropy=8;return{ent,tex,W,H};
+}
+
+const P0=V(0,0,0),P1=V(.75,2.2,-.4),P2=V(-.6,4.25,.4),P3=V(.05,6,.12),curve=new THREE.CubicBezierCurve3(P0,P1,P2,P3);
+const PAL={petal:[[0,'#3f0619'],[.2,'#7c0f38'],[.42,'#bf1f5c'],[.64,'#e4517f'],[.84,'#f594b1'],[1,'#fcd6df']],inner:[[0,'#4a0626'],[.4,'#9a1050'],[.75,'#d43c78'],[1,'#f287ac']],centre:[[0,'#fbedc8'],[.5,'#ecc58a'],[1,'#c9607f']],stem:[[0,'#0d3524'],[.5,'#1d6a45'],[1,'#4f9d6e']],leaf:[[0,'#13492f'],[.45,'#2f8f5c'],[1,'#a8d8b0']]};
+const pal=(s,t)=>{t=clamp(t,0,1);for(let i=1;i<s.length;i++)if(t<=s[i][0]){const[a,ca]=s[i-1],[b,cb]=s[i];return new THREE.Color(ca).lerp(new THREE.Color(cb),(t-a)/(b-a))}return new THREE.Color(s[s.length-1][1])};
+
+function buildFlower(ent){
+ const out=[],E=1e-3,Q=95;let n=0,bag=[];
+ const pick=mx=>{if(n<3*Q){const e=ent[Math.floor(n/Q)];if(e.aspect<=mx){n++;return e}}
+  if(bag.length<30){const b=ent.slice(3);for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]]}bag.push(...b)}
+  for(let i=0;i<30;i++)if(bag[i].aspect<=mx){n++;return bag.splice(i,1)[0]}return null};
+ function push(S,line,ta,tb,h,ph,dec){
+  const tc=(ta+tb)/2,[ac,bc]=line(tc);
+  const pose=[0,1].map(p=>{const Pa=S(...line(ta),p),Pb=S(...line(tb),p),P=S(ac,bc,p),
+   Su=S(ac+E,bc,p).sub(S(ac-E,bc,p)),Sv=S(ac,bc+E,p).sub(S(ac,bc-E,p)),T=Pb.clone().sub(Pa).normalize();
+   if(!isFinite(T.x)||T.lengthSq()<.5)T.set(1,0,0);
+   const N=Su.clone().cross(Sv);if(N.lengthSq()<1e-14)N.set(0,0,1);N.normalize().addScaledVector(T,-N.dot(T)).normalize();
+   return{P,T,N,len:Pa.distanceTo(Pb)}});
+  const w={pose,h,ph,tc,ab:[ac,bc]};dec(w);out.push(w)}
+ function lay(o){
+  const{S,line,next,t0,t1,fill=1.4,minH=.012,maxH=.13,gap=.2,fh,dec}=o,at=(t,p=1)=>S(...line(t),p);
+  const hAt=t=>{if(fh)return fh;const P=at(t),T=at(t+E).sub(at(t-E)).normalize(),d=S(...next(t),1).sub(P);d.addScaledVector(T,-d.dot(T));return Math.min(maxH,d.length()*fill)};
+  let t=t0+rnd()*.03*(t1-t0),g=0;
+  while(t<t1&&g++<400){
+   const sp=at(t).distanceTo(at(t+E))/E;if(sp<1e-5)break;
+   const h=hAt(t)*(.85+rnd()*.3);if(h<minH){t+=minH*2.5/sp;continue}
+   const ph=pick((t1-t)*sp/h);if(!ph)break;
+   let dt=ph.aspect*h/sp;dt=ph.aspect*h/(at(t+dt/2).distanceTo(at(t+dt/2+E))/E);if(t+dt>t1)break;
+   push(S,line,t,t+dt,h,ph,o.dec);t+=dt+gap*h/sp}}
+
+ // stem: bands bottom-to-top so English, German, Hindi climb up the stem in order
+ const sR=u=>.075+.045*Math.pow(1-u,1.4),X=V(1,0,0);
+ const SS=(u,a)=>{u=clamp(u,0,1);const C=curve.getPoint(u),T=curve.getTangent(u),Nn=X.clone().addScaledVector(T,-X.dot(T)).normalize(),B=T.clone().cross(Nn);return C.addScaledVector(Nn,Math.cos(a)*sR(u)).addScaledVector(B,Math.sin(a)*sR(u))};
+ const BANDS=12,ROWS=10;
+ for(let b=0;b<BANDS;b++)for(let s=0;s<ROWS;s++){const a0=s/ROWS*6.283+rnd()*.2;
+  lay({S:SS,line:t=>[t,a0+1.7*6.283*t],t0:b/BANDS,t1:(b+1)/BANDS,fh:.085,dec:w=>Object.assign(w,{comp:0,color:pal(PAL.stem,w.tc+(rnd()-.5)*.18),delay:w.tc,hinge:w.pose[1].P.clone()})})}
+
+ // leaves
+ [{t:.24,az:205,L:2.3,W:.66,el:[80,26],dr:[4,46],fo:[1.2,.34]},{t:.43,az:28,L:2,W:.58,el:[82,30],dr:[4,42],fo:[1.2,.3]},{t:.62,az:118,L:1.45,W:.44,el:[84,36],dr:[4,36],fo:[1.2,.34]}].forEach((lf,li)=>{
+  const D=V(Math.cos(lf.az*DEG),0,Math.sin(lf.az*DEG)),up=V(0,1,0),Lt=D.clone().cross(up).normalize(),base=curve.getPoint(lf.t).addScaledVector(D,sR(lf.t)*.8);
+  const mid=[0,1].map(p=>{const a=[];let x=0,y=0;for(let i=0;i<=40;i++){const e=(lf.el[p]-lf.dr[p]*Math.pow(i/40,1.4))*DEG;a.push([x,y,e]);x+=Math.cos(e)*lf.L/40;y+=Math.sin(e)*lf.L/40}return a});
+  const S=(u,v,p)=>{const f=clamp(u,0,1)*40,i=Math.min(39,f|0),k=f-i,A=mid[p][i],B=mid[p][i+1],x=A[0]+(B[0]-A[0])*k,y=A[1]+(B[1]-A[1])*k,e=A[2]+(B[2]-A[2])*k,
+   w=lf.W*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(clamp(u,0,1),.62))),.85)*(p?1:.4),nUp=D.clone().multiplyScalar(-Math.sin(e)).addScaledVector(up,Math.cos(e));
+   return base.clone().addScaledVector(D,x).addScaledVector(up,y).addScaledVector(Lt,v*w).addScaledVector(nUp,lf.fo[p]*Math.abs(v)*w*.8)};
+  const hinge=S(0,0,1),K=Math.round(2*lf.W/SP/1.2);
+  for(let j=0;j<K;j++){const v0=-1+(j+.5)*2/K;
+   lay({S,line:t=>[t,v0],next:t=>[t,v0+2/K],t0:.03,t1:.97,fill:1.5,minH:.02,maxH:.12,dec:w=>Object.assign(w,{comp:1,color:pal(PAL.leaf,.4+.5*Math.abs(v0)+(rnd()-.5)*.1),hinge,delay:clamp(li*.14+w.tc*.5+Math.abs(v0)*.16+rnd()*.08,0,1),open:li*.2})})}});
+
+ // petals (golden-angle spiral, inner -> outer)
+ const GOLD=137.50776*DEG,NP=56,TINTS=['#9e0f3e','#c2187a','#f7c8d2','#f2d9bf'].map(c=>new THREE.Color(c));
+ for(let i=0;i<NP;i++){
+  const k=i/(NP-1),j=()=>rnd()-.5,th=i*GOLD+j()*.15,r0=.26+.34*k,Lp=(.5+1.9*Math.pow(k,.75))*(.92+rnd()*.16),Wp=(.34+.98*Math.pow(k,.62))*(.9+rnd()*.2),lift=.16*(1-k)-.04,
+   phi=[3+16*k,5+100*Math.pow(k,1.3)+j()*10],bend=[-(8+58*Math.pow(k,1.2)),-14+52*k+j()*8],wrap=[1,Math.max(.12,.95-.8*k)],cup=[1,.95-.5*k],roll=[0,.4*k];
+  const cl=[0,1].map(p=>{const a=[];let rho=0,y=0;for(let m=0;m<=40;m++){const g=(phi[p]+bend[p]*Math.pow(m/40,1.5))*DEG;a.push([rho,y,g]);rho+=Math.sin(g)*Lp/40;y+=Math.cos(g)*Lp/40}return a});
+  const shape=u=>Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*Math.pow(clamp(u,0,1),1.3)-1),2.4)));
+  const S=(u,v,p)=>{const f=clamp(u,0,1)*40,m=Math.min(39,f|0),q=f-m,A=cl[p][m],B=cl[p][m+1],rho=r0+A[0]+(B[0]-A[0])*q,y=A[1]+(B[1]-A[1])*q,a=A[2]+(B[2]-A[2])*q,w=Wp*shape(u),
+   Rw=Math.max(rho,.1)/Math.max(wrap[p],.05),al=clamp(v*w/Rw,-2.6,2.6),ea=V(Math.cos(th+al),0,Math.sin(th+al)),nin=V(-Math.cos(a)*ea.x,Math.sin(a),-Math.cos(a)*ea.z),
+   off=cup[p]*w*v*v*(.4+.6*u)-roll[p]*w*(sm(u,.45,1)*Math.pow(Math.abs(v),2.5)+.45*sm(u,.8,1));
+   return V(Math.cos(th)*(rho-Rw),0,Math.sin(th)*(rho-Rw)).addScaledVector(ea,Rw).add(V(P3.x,P3.y+y+lift,P3.z)).addScaledVector(nin,off)};
+  const hinge=S(0,0,1),tint=TINTS[Math.floor(rnd()*4)],ta=.12+rnd()*.22,K=Math.round(clamp(2*Wp/SP,5,34)),dB=(1-k)*.66,od=clamp((1-k)*.72+rnd()*.05,0,1);
+  for(let j2=0;j2<K;j2++){const v0=-1+(j2+.5)*2/K;if(v0>.999)continue;
+   lay({S,line:t=>[t,v0],next:t=>[t,v0+2/K],t0:.03,t1:.985,fill:1.42,minH:.012,maxH:.13,dec:w=>{const u=w.tc,c=pal(k<.3?PAL.inner:PAL.petal,.06+u*.78+Math.abs(v0)*.08+(rnd()-.5)*.12);
+    c.lerp(tint,ta).multiplyScalar((.55+.45*sm(u,0,.55))*1.15);Object.assign(w,{comp:3,color:c,hinge,delay:clamp(dB+u*.06+rnd()*.04,0,1),open:od})}})}}
+
+ // spiral centre
+ const R=.27,SC=(r,a)=>V(P3.x+r*Math.cos(a),P3.y+.08+.16*Math.pow(Math.max(0,1-(r/R)**2),.7),P3.z+r*Math.sin(a));
+ for(let a=0;a<5;a++){const a0=a/5*6.283;
+  lay({S:SC,line:t=>[R*t,a0+3.6*6.283*t],next:t=>[R*t,a0+6.283/5+3.6*6.283*t],t0:.06,t1:.99,fill:1.4,minH:.006,maxH:.05,dec:w=>Object.assign(w,{comp:2,color:pal(PAL.centre,w.ab[0]/R*.9+(rnd()-.5)*.12),hinge:w.pose[1].P.clone(),delay:clamp(.92-w.ab[0]/R*.14+rnd()*.02,0,1)})})}
+
+ const N=out.length,mk=k=>new Float32Array(N*k),A={p0:mk(3),p1:mk(3),t0:mk(3),t1:mk(3),n0:mk(3),n1:mk(3),hg:mk(3),fr:mk(3),uvr:mk(4),meta:mk(4),col:mk(4),op:mk(1)};
+ out.forEach((w,i)=>{const[a,b]=w.pose;a.P.toArray(A.p0,i*3);b.P.toArray(A.p1,i*3);a.T.toArray(A.t0,i*3);b.T.toArray(A.t1,i*3);a.N.toArray(A.n0,i*3);b.N.toArray(A.n1,i*3);w.hinge.toArray(A.hg,i*3);
+  A.uvr.set(w.ph.uv,i*4);A.meta.set([b.len,w.h,w.comp,w.delay],i*4);
+  const an=rnd()*6.283,el=(rnd()-.35)*1.1,rad=1.4+rnd()*2.8;A.fr.set([Math.cos(an)*Math.cos(el)*rad,Math.sin(el)*rad,Math.sin(an)*Math.cos(el)*rad],i*3);
+  A.col.set([w.color.r,w.color.g,w.color.b,rnd()],i*4);A.op[i]=w.open||0});
+ return{A,N};
+}
+
+const VS=`attribute vec3 p0,p1,t0,t1,n0,n1,hg,fr;attribute vec4 uvr,meta,col;attribute float op;
+uniform float uTime,uGrow,uAsm,uBud,uBloom,uLeaf,uLO,uSway;uniform vec3 b0,b1,b2,b3,hb;
+varying vec2 vUv;varying vec4 vR;varying vec3 vC,vNeon;varying float vVis,vEl;
+vec3 bez(float t){float s=1.-t;return s*s*s*b0+3.*s*s*t*b1+3.*s*t*t*b2+t*t*t*b3;}
+void main(){
+ float comp=meta.z,dl=meta.w,seed=col.w,len=meta.x,h=meta.y,raw,rate,uo;
+ if(comp<.5){raw=(uGrow*1.07-dl)/.07;rate=1.5;uo=1.;}
+ else if(comp<1.5){raw=(uLeaf-dl*.72)/.28;rate=3.5;uo=smoothstep(0.,1.,clamp((uLO-op*.6)/.4,0.,1.));}
+ else{raw=(uAsm-dl*.94)/.06;rate=1.8;uo=comp<2.5?1.:smoothstep(0.,1.,clamp((uBloom-op)/.26,0.,1.));}
+ float local=clamp(raw,0.,1.);
+ vEl=raw<1.?1.:exp(-(raw-1.)*rate);
+ vNeon=comp<1.5?vec3(.18,1.,.42):mix(vec3(1.,.1,.5),vec3(1.,.28,.78),seed);
+ vec3 d0=p0-hg,d1=p1-hg;
+ vec3 tg=hg+normalize(mix(d0,d1,uo)+vec3(1e-6))*mix(length(d0),length(d1),uo);
+ vec3 T=normalize(mix(t0,t1,uo)),N=normalize(mix(n0,n1,uo));N=normalize(N-dot(N,T)*T);
+ float sc=1.;
+ if(comp>1.5){tg=bez(uGrow)+uBud*(tg-hb);sc=uBud;}
+ tg.x+=uSway*.03*sin(uTime*.5)*tg.y/6.;
+ vec3 B=cross(N,T);len*=sc;h*=sc;
+ vec3 surf=T*(position.x*len)+B*(position.y*h);
+ float e=1.-pow(1.-local,3.);
+ vec3 O=tg+fr;if(O.y<.2)O.y=.2+fract(seed*13.);
+ vec3 sw=vec3(sin(seed*81.),.4+cos(seed*37.)*.5,cos(seed*53.))*.9;
+ vec3 C=mix(O,tg,.45)+sw+cross(normalize(tg-O+vec3(1e-5)),vec3(0.,1.,0.))*1.1;
+ vec3 pos=(1.-e)*(1.-e)*O+2.*(1.-e)*e*C+e*e*tg;
+ vec3 cr=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),cu=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+ float settle=smoothstep(.55,1.,local);
+ vec3 bill=(cr*position.x*len+cu*position.y*h)*mix(.35,1.,e);
+ vec3 wp=pos+mix(bill,surf,settle);
+ vVis=smoothstep(.02,.45,local);
+ vec3 V=normalize(cameraPosition-wp),Lg=normalize(vec3(.45,.85,.55));
+ float diff=abs(dot(N,Lg)),rim=pow(1.-abs(dot(N,V)),3.);
+ vC=col.rgb*(.28+.8*diff)*(1.+.45*(1.-settle))+vec3(1.,.86,.62)*rim*.12*(.3+dot(col.rgb,vec3(.33)));
+ if(wp.y<0.)vVis=0.;
+ vUv=uv;vR=uvr;
+ gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
+const FS=`uniform sampler2D uMap;varying vec2 vUv;varying vec4 vR;varying vec3 vC,vNeon;varying float vVis,vEl;
+void main(){
+ if(vVis<.002)discard;
+ float x=gl_FrontFacing?vUv.x:1.-vUv.x;
+ float a=texture2D(uMap,vec2(mix(vR.x,vR.z,x),mix(vR.y,vR.w,vUv.y))).a;
+ float th=mix(1.,.45,vVis);
+ float cov=smoothstep(th-.14,th+.14,a*1.15);
+ if(cov<.4)discard;
+ gl_FragColor=vec4(mix(vC,vNeon*1.45,vEl*.92),1.);}`;
+
+const cap=document.getElementById('cap'),ld=document.getElementById('ld'),rp=document.getElementById('rp');
+cap.style.fontFamily=STACK;
+const FINAL=`<small>Frohe Weihnachten ✦</small><b>Liebe Lena,</b>in jeder Sprache dieser Welt würde ich dir dasselbe sagen: Ich liebe dich.<br>Frohe Weihnachten, mein Herz – du bist mein schönstes Geschenk.<i>Dein Vishal ♥</i>`;
+async function boot(){
+ await Promise.race([Promise.all(links),sleep(6000)]);
+ await Promise.race([Promise.all(L.map(p=>document.fonts.load('600 60px '+STACK,p.text).catch(()=>0))),sleep(5000)]);
+ const at=buildAtlas(),{A,N}=buildFlower(at.ent);
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x070306);document.body.prepend(renderer.domElement);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.05,250);
+ const base=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry();
+ g.index=base.index;g.setAttribute('position',base.getAttribute('position'));g.setAttribute('uv',base.getAttribute('uv'));
+ for(const k in A)g.setAttribute(k,new THREE.InstancedBufferAttribute(A[k],A[k].length/N));g.instanceCount=N;
+ const U={uTime:{value:0},uGrow:{value:.06},uAsm:{value:0},uBud:{value:.16},uBloom:{value:0},uLeaf:{value:0},uLO:{value:0},uSway:{value:0},b0:{value:P0},b1:{value:P1},b2:{value:P2},b3:{value:P3},hb:{value:P3},uMap:{value:at.tex}};
+ const mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide}));mesh.frustumCulled=false;scene.add(mesh);
+ // dark mirror-ish floor glow
+ const fc=document.createElement('canvas');fc.width=fc.height=256;const fx=fc.getContext('2d'),gr=fx.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(255,70,140,.28)');gr.addColorStop(1,'rgba(255,70,140,0)');fx.fillStyle=gr;fx.fillRect(0,0,256,256);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));fl.rotation.x=-Math.PI/2;fl.position.y=.01;fl.renderOrder=-1;scene.add(fl);
+ const ctl=new THREE.OrbitControls(camera,renderer.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.06,autoRotateSpeed:.35,minDistance:2.5,maxDistance:30,enablePan:false,maxPolarAngle:Math.PI/2-.04,enabled:false});
+ const KEY=[[0,4.2,32,13,1.2,1],[10,7.2,68,14,1.2,1],[16,9.2,112,19,1.2,1],[23,10.5,162,30,5.6,.6],[27,23,206,6,1.4,0],[30,21,236,5,.6,0]];
+ const sio=(t,s,d)=>(1-Math.cos(Math.PI*clamp((t-s)/d,0,1)))/2;
+ let t0=performance.now(),free=false,last=-1,lt=t0;const tgt=V(0,1,0),tmp=V();
+ const setFinal=()=>{cap.style.opacity=0;setTimeout(()=>{cap.className='fin';cap.innerHTML=FINAL;cap.style.opacity=1},500)};
+ const setCap=i=>{const p=L[i];cap.style.opacity=0;setTimeout(()=>{cap.className='';cap.innerHTML=`<small>${p.lang}</small>${p.text}`;cap.style.opacity=1},120)};
+ function frame(now){
+  requestAnimationFrame(frame);
+  const t=(now-t0)/1000,dt=Math.min((now-lt)/1000,.05);lt=now;U.uTime.value+=dt;
+  U.uGrow.value=.06+.94*sio(t,1,13.5);U.uAsm.value=clamp((t-.4)/22,0,1);U.uBud.value=.16+.84*sio(t,.4,10);
+  U.uLeaf.value=sio(t,4.5,8.5);U.uLO.value=sio(t,8.5,7.5);U.uBloom.value=sio(t,10,13);U.uSway.value=sio(t,22,4);
+  // caption: English, German, Hindi, then everything else
+  let ci=t<4?0:t<8?1:t<12?2:t<27?3+Math.floor(t-12)%(L.length-3):-1;
+  if(ci!==last){last=ci;if(ci<0)setFinal();else if(t>.2)setCap(ci);else{cap.className='';cap.innerHTML=`<small>${L[0].lang}</small>${L[0].text}`}}
+  if(t<30||!free){
+   let i=0;while(i<KEY.length-2&&t>KEY[i+1][0])i++;
+   const a=KEY[i],b=KEY[i+1],k=sio(t,a[0],b[0]-a[0]),c=a.map((v,j)=>v+(b[j]-v)*k);
+   curve.getPoint(U.uGrow.value,tmp);tmp.y+=.3+.5*U.uBud.value;
+   tgt.set(0,c[4],0).lerp(tmp,c[5]);
+   const r=c[1]/Math.min(1,camera.aspect*.95),az=c[2]*DEG,el=c[3]*DEG;
+   camera.position.set(tgt.x+r*Math.cos(el)*Math.sin(az),Math.max(.25,tgt.y+r*Math.sin(el)),tgt.z+r*Math.cos(el)*Math.cos(az));camera.lookAt(tgt);
+   if(t>=30&&!free){free=true;ctl.target.copy(tgt);ctl.enabled=true;ctl.autoRotate=true;ctl.update();rp.style.opacity=1}
+  }else ctl.update();
+  renderer.render(scene,camera)}
+ rp.onclick=()=>{t0=performance.now();free=false;ctl.enabled=false;ctl.autoRotate=false;rp.style.opacity=0;last=-1};
+ addEventListener('keydown',e=>{if(e.key=='r'||e.key=='R')rp.onclick()});
+ addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+ ld.style.opacity=0;requestAnimationFrame(frame);
+}
+boot().catch(e=>{ld.textContent='Could not start: '+e.message});
+</script></body></html>
